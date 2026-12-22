@@ -1,0 +1,38 @@
+# 공개할 파일만 허용한다. 새 파일은 아래에 추가하기 전까지 올라가지 않는다.
+/*
+!/.gitignore
+!/.agents/
+!/AGENTS.md
+!/README.md
+!/LICENSE
+!/brand.md
+!/content-design.md
+!/tmdb-api-key.env.example
+
+# 공통 자산: OTT 로고는 각 회사의 상표이므로 제외한다.
+!/assets/
+/assets/*
+!/assets/reference/
+/assets/reference/*
+!/assets/reference/README.md
+!/assets/reference/manifest.json
+!/assets/reference/2hour-logo-source.png
+!/assets/reference/ott/
+/assets/reference/ott/*
+!/assets/reference/ott/.gitkeep
+
+# 작업 결과: 기록 양식과 공개 예시만 허용한다.
+!/runs/
+/runs/*
+!/runs/_template.md
+!/runs/20261207-christmas-reading/
+/runs/20261207-christmas-reading/*
+!/runs/20261207-christmas-reading/christmas-reading-preview.html
+!/runs/20261207-christmas-reading/production-notes.md
+
+# 어느 폴더에서든 항상 제외
+*.env
+images/
+node_modules/
+.DS_Store
+Thumbs.db

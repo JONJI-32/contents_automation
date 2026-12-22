@@ -1,0 +1,16 @@
+{
+  "exportedOn": "2026-11-02",
+  "assets": [
+    {
+      "file": "2hour-logo-source.png",
+      "role": "2HOUR logo image",
+      "exportDimensionsPx": [
+        293,
+        229
+      ],
+      "format": "png",
+      "bytes": 30429,
+      "sha256": "e694ca578d4ddee2210ba23bc181fb185ae4527ae8f286699644ade1c5cd832e"
+    }
+  ]
+}

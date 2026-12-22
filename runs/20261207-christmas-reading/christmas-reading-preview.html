@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>캐롤 틀어놓고 책 읽기 | 2HOUR</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  :is(h1, h2, p) { margin: 0; }
+  body { margin: 0; color: #24201c; background: #eee9e2; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+  .preview { width: min(100% - 24px, 580px); margin: 16px auto 28px; }
+  .navigation, .pages { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .navigation { margin-bottom: 10px; }
+  button { min-width: clamp(27px, 8vw, 40px); height: 40px; border: 0; border-radius: 5px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  button:disabled { opacity: .32; cursor: default; }
+  button:hover:not(:disabled) { background: #e0d4c5; }
+  button[aria-current="page"], button[aria-current="page"]:hover { color: #fff; background: #3b2922; }
+  button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid #9b4126; outline-offset: 2px; }
+  .viewport { container-type: inline-size; }
+  .card { --u: calc(100cqw / 1080); position: relative; isolation: isolate; overflow: hidden; width: 100%; aspect-ratio: 4 / 5; color: #fff8ee; word-break: keep-all; }
+  .cover {
+    background:
+      radial-gradient(ellipse at 72% 25%, #efb46e9c, transparent 34%),
+      radial-gradient(ellipse at 95% 9%, #e1b78180, transparent 27%),
+      radial-gradient(ellipse at 15% 19%, #294d3a, transparent 55%),
+      linear-gradient(140deg, #172e25 11%, #745132 62%, #6b3828 100%);
+  }
+  .cover::after, .book::after { content: ""; position: absolute; inset: calc(550 * var(--u)) 0 0; z-index: -1; background: linear-gradient(transparent, #20140e 95%); }
+  .cover-copy { position: absolute; inset: calc(770 * var(--u)) calc(76 * var(--u)) auto calc(84 * var(--u)); }
+  .category { margin-bottom: calc(21 * var(--u)); color: #f6a260; font-weight: 700; font-size: calc(34 * var(--u)); letter-spacing: .10em; line-height: 1.2; }
+  h1 { font-size: calc(94 * var(--u)); line-height: 1.13; font-weight: 700; letter-spacing: -.073em; }
+  h1 span { display: block; margin-bottom: calc(12 * var(--u)); font-size: calc(57 * var(--u)); font-weight: 500; letter-spacing: -.045em; }
+  .subtitle { margin-top: calc(25 * var(--u)); font-size: calc(39 * var(--u)); color: #ffeddb; letter-spacing: -.045em; }
+  .book {
+    background:
+      radial-gradient(ellipse at 43% 13%, #eee0bf, transparent 65%),
+      radial-gradient(ellipse at 0 42%, #a64e37, transparent 64%),
+      radial-gradient(ellipse at 95% 39%, #52644c, transparent 65%),
+      #b29473;
+  }
+  .book::after { inset-block-start: calc(675 * var(--u)); background: linear-gradient(transparent, #291a15 88%); }
+  .front, .spine { position: absolute; top: calc(123 * var(--u)); height: calc(673 * var(--u)); }
+  .front { left: calc(353 * var(--u)); width: calc(442 * var(--u)); display: grid; align-items: center; }
+  .front img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(calc(12 * var(--u)) calc(15 * var(--u)) calc(20 * var(--u)) #21120773); }
+  .front img.loading { visibility: hidden; }
+  .front-placeholder { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: calc(23 * var(--u)); padding: calc(38 * var(--u)); text-align: center; border: 1px dashed #ffefd8a0; background: var(--jacket); color: #fff; }
+  .front-placeholder span { font-size: calc(35 * var(--u)); line-height: 1.35; font-weight: 700; }
+  .front-placeholder small { font-size: calc(24 * var(--u)); }
+  .spine { left: calc((333 - var(--spine)) * var(--u)); width: calc(var(--spine) * var(--u)); display: grid; place-items: center; writing-mode: vertical-rl; border: 1px dashed #ffefd8a0; background: linear-gradient(to right, #2119115e, #21191126), var(--jacket); color: #fff; font-size: calc(23 * var(--u)); letter-spacing: .12em; }
+  .tag { position: absolute; top: calc(var(--y) * var(--u)); left: calc(var(--x) * var(--u)); margin: 0; display: grid; align-items: center; height: calc(55 * var(--u)); padding-inline: calc(19 * var(--u)); border: 1px solid #4b3b36; background: #f4eddb; color: #302921; font-size: calc(30 * var(--u)); letter-spacing: -.045em; white-space: nowrap; }
+  .book-title { position: absolute; top: calc(870 * var(--u)); left: calc(82 * var(--u)); display: flex; align-items: center; min-height: calc(55 * var(--u)); padding-inline: calc(12 * var(--u)); background: #8db6c8; color: #1c2b2d; font-size: calc(40 * var(--u)); line-height: 1.2; letter-spacing: -.04em; }
+  .metadata { position: absolute; inset: calc(924 * var(--u)) calc(76 * var(--u)) auto calc(80 * var(--u)); color: #e0d3c8; font-size: calc(27 * var(--u)); line-height: calc(66 * var(--u)); }
+  .details { position: absolute; inset: calc(997 * var(--u)) calc(76 * var(--u)) auto calc(80 * var(--u)); font-size: calc(33 * var(--u)); line-height: 1.4; letter-spacing: -.032em; }
+  .recommendation { margin-top: calc(23 * var(--u)); color: #ffdeb6; font-weight: 700; }
+  .notes { margin-top: 14px; font-size: 14px; line-height: 1.65; }
+  .notes summary { cursor: pointer; font-weight: 700; }
+  .notes p, .notes ul { margin: 8px 0; }
+  .notes a { color: #82371f; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media print {
+    @page { size: 1080px 1350px; margin: 0; }
+    .preview { width: 1080px; margin: 0; }
+    .navigation, .notes, .visually-hidden { display: none; }
+    .viewport .card { display: block !important; break-inside: avoid; print-color-adjust: exact; }
+    .card + .card { break-before: page; }
+  }
+</style>
+</head>
+<body>
+<main class="preview">
+  <nav class="navigation" aria-label="캐러셀 페이지">
+    <button type="button" id="previous" aria-label="이전 장">‹</button>
+    <div class="pages"></div>
+    <button type="button" id="next" aria-label="다음 장">›</button>
+  </nav>
+  <div class="viewport" id="cards">
+    <article class="card cover" aria-labelledby="cover-title">
+      <div class="cover-copy">
+        <p class="category">CURATION</p>
+        <h1 id="cover-title"><span>나의 12월 위시리스트</span>캐롤 틀어놓고 책 읽기</h1>
+        <p class="subtitle">크리스마스에 읽으려고 <strong>아껴둔 책 6권</strong></p>
+      </div>
+    </article>
+  </div>
+  <p id="page-status" class="visually-hidden" role="status"></p>
+  <details class="notes">
+    <summary>판본·출처와 이미지 배치</summary>
+    <p>템플릿 7장 · 1080 × 1350 px. 배경은 표지의 아래 왼쪽 문구와 도서 카드 중앙에 여백을 두는 연말 색감의 배치 예시입니다. 앞표지는 해당 국내 판본의 온라인 서점 이미지를 불러옵니다. 접속이 막히면 판본 정보가 든 자리표시가 나타납니다. 책등은 실제 사진을 넣을 위치를 표시합니다.</p>
+    <ul id="edition-sources"></ul>
+    <p>줄거리 교차 확인은 <a href="https://www.penguinrandomhouse.com/books/572903/one-day-in-december-reeses-book-club-by-josie-silver/9780525574682/">Penguin Random House</a>, <a href="https://www.agathachristie.com/en/news/2022/read-christie-2022">애거서 크리스티 공식 사이트</a>, <a href="https://www.changbi.com/BookDetail?bookid=4140">창비</a>, <a href="https://thebookerprizes.com/the-booker-library/books/small-things-like-these">부커상</a>을 참고했습니다.</p>
+  </details>
+</main>
+<template id="book-card">
+  <article class="card book" hidden>
+    <div class="front">
+      <div class="front-placeholder"><span></span><small></small></div>
+      <img class="loading" referrerpolicy="no-referrer" decoding="async">
+    </div>
+    <span class="spine" aria-hidden="true">책등</span>
+    <span class="tag tag-left"></span><span class="tag tag-right"></span>
+    <h2 class="book-title"></h2>
+    <p class="metadata"></p>
+    <div class="details"><p class="description"></p><p class="recommendation"></p></div>
+  </article>
+</template>
+<script>
+  const books = [
+  {
+    "title": "크리스마스 캐럴",
+    "author": "찰스 디킨스",
+    "genre": "고전문학",
+    "pageCount": 332,
+    "description": "크리스마스이브, 구두쇠 스크루지에게 옛 동업자 말리의 유령과 과거·현재·미래의 세 정령이 차례로 찾아온다. 하룻밤의 여정을 통해 사랑과 나눔의 기쁨을 일깨우는 크리스마스 고전.",
+    "recommendation": "어릴 적 크리스마스가 그리운 날, 잠시 잊고 지냈던 동심을 되찾아보세요.",
+    "publisher": "민음사",
+    "isbn": "9788937464577",
+    "product": "140003340",
+    "source": "https://minumsa.minumsa.com/book/30573/",
+    "jacket": "#6c5d2a",
+    "spine": 67,
+    "tags": [
+      [
+        "동심",
+        194,
+        649
+      ],
+      [
+        "크리스마스의 기적",
+        683,
+        569
+      ]
+    ]
+  },
+  {
+    "title": "12월의 어느 날",
+    "author": "조지 실버",
+    "genre": "로맨스 소설",
+    "pageCount": 499,
+    "description": "12월의 어느 날, 버스 창문 너머로 첫눈에 반한 남자. 그를 가장 친한 친구의 연인으로 다시 만나면서 시작되는, 10년에 걸친 엇갈림과 사랑의 이야기.",
+    "recommendation": "크리스마스만큼은 사랑에 설레고 싶은 당신에게 선물하고 싶은 소설입니다.",
+    "publisher": "아르테",
+    "isbn": "9788950984106",
+    "product": "83543595",
+    "source": "https://www.daejeon.go.kr/hanbatlibrary/searchDetail.do?ctrl=000003785424&lang=kor&loca=H0000001&marcType=m&siteCodeGubun=home&sysDiv=TOT",
+    "jacket": "#214f69",
+    "spine": 71,
+    "tags": [
+      [
+        "설렘",
+        104,
+        569
+      ],
+      [
+        "엇갈린 운명",
+        756,
+        691
+      ]
+    ]
+  },
+  {
+    "title": "겨울 마침표",
+    "author": "박솔미",
+    "genre": "한국 에세이",
+    "pageCount": 184,
+    "description": "더 멀리 나아가라고 재촉하기보다 여기까지 걸어온 우리를 다독이는 겨울의 문장들. 한 해의 수고를 인정하고 마음 편히 마침표를 찍을 수 있도록 위로하는 에세이.",
+    "recommendation": "아무 약속 없는 크리스마스라면, 따뜻한 차 한 잔과 함께 온전히 나를 위한 시간을 보내는 건 어떨까요?",
+    "publisher": "북스톤",
+    "isbn": "9791193063743",
+    "product": "138335889",
+    "source": "https://kobic.net/book/bookInfo/view.do?isbn=9791193063743",
+    "jacket": "#3e6466",
+    "spine": 62,
+    "tags": [
+      [
+        "포근함",
+        141,
+        676
+      ],
+      [
+        "다정한 위로",
+        757,
+        569
+      ]
+    ]
+  },
+  {
+    "title": "푸아로의 크리스마스",
+    "author": "애거서 크리스티",
+    "genre": "추리 소설",
+    "pageCount": 344,
+    "description": "크리스마스를 맞아 한자리에 모인 대부호의 가족들. 이브의 저녁, 문이 잠긴 방에서 살인 사건이 벌어지고 명탐정 푸아로는 가족들이 감춰온 비밀을 파헤치기 시작한다.",
+    "recommendation": "범인을 추리하다 보면 크리스마스이브의 긴 밤도 짧게 느껴질 거예요.",
+    "publisher": "황금가지",
+    "isbn": "9788982737206",
+    "product": "2500606",
+    "source": "https://www.yes24.com/product/goods/2500606",
+    "jacket": "#6b222c",
+    "spine": 91,
+    "tags": [
+      [
+        "몰입",
+        123,
+        569
+      ],
+      [
+        "밀실 미스터리",
+        698,
+        675
+      ]
+    ]
+  },
+  {
+    "title": "크리스마스 타일",
+    "author": "김금희",
+    "genre": "한국 연작소설",
+    "pageCount": 312,
+    "description": "지나간 사랑과 오래된 인연, 잊지 못한 존재를 떠올리는 사람들의 일곱 가지 크리스마스. 저마다의 기억이 작은 타일처럼 이어져 하나의 따뜻한 풍경을 완성한다.",
+    "recommendation": "연말이면 유독 생각나는 사람이 있다면, 이 이야기들 속에서 그리운 얼굴을 마주할지도 모릅니다.",
+    "publisher": "창비",
+    "isbn": "9788936438890",
+    "product": "115468266",
+    "source": "https://www.library.kr/ggl/search/search-detail/4?bookKey=130574565&bookType=book",
+    "jacket": "#2a6059",
+    "spine": 81,
+    "tags": [
+      [
+        "그리움",
+        133,
+        647
+      ],
+      [
+        "소중한 인연",
+        742,
+        569
+      ]
+    ]
+  },
+  {
+    "title": "이처럼 사소한 것들",
+    "author": "클레어 키건",
+    "genre": "영미소설",
+    "pageCount": 132,
+    "description": "1985년 아일랜드, 크리스마스를 앞두고 석탄을 배달하던 한 남자가 마을의 숨겨진 비밀을 마주한다. 모두가 침묵하는 세상에서 한 사람의 선의와 용기가 지닌 의미를 묻는 소설.",
+    "recommendation": "올해의 마지막 책으로, 지나온 한 해와 앞으로의 삶을 돌아보게 하는 이 짧고도 깊은 이야기를 권합니다.",
+    "publisher": "다산책방",
+    "isbn": "9791130646381",
+    "product": "123400303",
+    "source": "https://bnk.kpipa.or.kr/home/v3/addition/adiPromoMetaDataView/seq_20231124135523060461",
+    "jacket": "#6c5663",
+    "spine": 59,
+    "tags": [
+      [
+        "성찰",
+        142,
+        569
+      ],
+      [
+        "작은 용기",
+        762,
+        694
+      ]
+    ]
+  }
+];
+  const viewport = document.querySelector("#cards");
+  const template = document.querySelector("#book-card");
+  const sources = document.querySelector("#edition-sources");
+
+  books.forEach(({ title, author, genre, pageCount, description, recommendation, publisher, isbn, product, source, jacket, spine, tags }, index) => {
+    const card = template.content.firstElementChild.cloneNode(true);
+    const heading = card.querySelector("h2");
+    heading.id = "book-title-" + index;
+    heading.textContent = title;
+    card.setAttribute("aria-labelledby", heading.id);
+    card.style.setProperty("--jacket", jacket);
+    card.style.setProperty("--spine", spine);
+    card.querySelector(".metadata").textContent = [author, genre, pageCount + "쪽"].join(" | ");
+    card.querySelector(".description").textContent = description;
+    card.querySelector(".recommendation").textContent = recommendation;
+    card.querySelector(".front-placeholder span").textContent = title;
+    card.querySelector(".front-placeholder small").textContent = publisher + " · 앞표지";
+    tags.forEach(([label, x, y], position) => {
+      const tag = card.querySelectorAll(".tag")[position];
+      tag.textContent = "#" + label;
+      tag.style.setProperty("--x", x);
+      tag.style.setProperty("--y", y);
+    });
+    const cover = card.querySelector("img");
+    const placeholder = card.querySelector(".front-placeholder");
+    const yes24 = "https://image.yes24.com/goods/" + product + "/XL";
+    const kyobo = "https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/" + isbn + ".jpg";
+    cover.alt = title + " " + publisher + " 판본 앞표지";
+    cover.addEventListener("load", () => {
+      cover.classList.remove("loading");
+      placeholder.hidden = true;
+    });
+    cover.addEventListener("error", () => {
+      if (cover.src === yes24) cover.src = kyobo;
+      else cover.hidden = true;
+    });
+    cover.src = yes24;
+    viewport.append(card);
+
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = source;
+    link.textContent = title;
+    item.append(link, " · " + publisher + " · " + pageCount + "쪽 · ISBN " + isbn);
+    sources.append(item);
+  });
+
+  const cards = Array.from(viewport.children);
+  const labels = ["표지", ...books.map(({ title }) => title)];
+  const previous = document.querySelector("#previous");
+  const next = document.querySelector("#next");
+  const status = document.querySelector("#page-status");
+  const pageList = document.querySelector(".pages");
+  let active = 0;
+  const pageButtons = labels.map((label, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = String(index + 1).padStart(2, "0");
+    button.setAttribute("aria-label", (index + 1) + "장 " + label);
+    button.setAttribute("aria-controls", "cards");
+    button.addEventListener("click", () => showPage(index));
+    pageList.append(button);
+    return button;
+  });
+
+  function showPage(index) {
+    if (index < 0 || index >= cards.length) return;
+    active = index;
+    cards.forEach((card, page) => { card.hidden = page !== active; });
+    pageButtons.forEach((button, page) => {
+      if (page === active) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+    previous.disabled = active === 0;
+    next.disabled = active === cards.length - 1;
+    status.textContent = (active + 1) + " / " + cards.length + " " + labels[active];
+  }
+
+  previous.addEventListener("click", () => showPage(active - 1));
+  next.addEventListener("click", () => showPage(active + 1));
+  document.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === "ArrowLeft") showPage(active - 1);
+    if (event.key === "ArrowRight") showPage(active + 1);
+  });
+  showPage(0);
+</script>
+</body>
+</html>
